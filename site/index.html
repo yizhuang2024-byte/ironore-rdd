@@ -31,7 +31,6 @@ h3{font-size:17px;margin:0 0 6px}
 .ctl-label{font-size:14px;color:var(--muted);margin:0 0 6px}
 .chart{height:440px;margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
 .chart.sm{height:360px}
-.chart.price{height:300px}
 .loading{display:grid;place-items:center;height:100%;color:var(--muted);font-size:15px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
 .kpi{padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
@@ -69,7 +68,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted)}.row{grid-template-columns:minmax(0,1fr) 4em 5.5em}.row .track{grid-column:1/-1;order:5}.chart{height:340px}}
 </style>
 
-<div class="band notice"><div class="wrap">內部預覽版：論文 v3.0 仍是草稿，內容尚未獲准公開，請勿外傳。每日價格、BOM 即時氣旋與新聞還沒接上。</div></div>
+<div class="band notice"><div class="wrap">草稿版：本站內容依 DBA 論文草稿 v3.0（2026-11-26），尚未經指導教授審定，數字與結論會再更新。每日價格、BOM 即時氣旋與新聞還在建置中。</div></div>
 
 <header class="band">
   <div class="wrap">
@@ -125,15 +124,6 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
   </div>
 </section>
 
-<section class="band alt" id="price">
-  <div class="wrap">
-    <h2>價格走勢與 19 個事件</h2>
-    <p class="lede">CME 鐵礦石 62% 粉礦 CFR 連續近月期貨的月均價，藍點是主樣本事件的事件月。</p>
-    <div class="chart price" id="c-price" role="img" aria-label="月均價走勢"><div class="loading">載入資料中…</div></div>
-    <p class="note">資料：論文表 H-1（D11），原始價格為 Investing.com TIOc1，僅供內部預覽；公開版要改用有展示授權的價格來源（建置清單 1-9）。這是期貨不是現貨，每月第 1 個交易日有換月跳動；2026-03-30 至 05-29 為內插值；資料到 2026-07-15。</p>
-  </div>
-</section>
-
 <section class="band" id="events">
   <div class="wrap">
     <h2>19 個主樣本事件</h2>
@@ -150,7 +140,8 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
       <div><h3>事件研究法 <span class="tag">主模型</span></h3><ul><li>正常報酬：估計窗口 [−120,−20] 的歷史均值</li><li>事件窗口 [−3,+10] 交易日，緩衝期 [−19,−4]</li><li>BMP 檢定、符號檢定、事件群聚野性自助法、安慰劑模擬</li><li>三種價格處理並陳，不挑選顯著版本</li></ul></div>
       <div><h3>RDD <span class="tag">已放棄</span></h3><p>以距離為跑動變數時，單日價格變化與距港口、距礦區的相關係數只有 −0.007 和 0.017，門檻附近也沒有跳躍，所以改用事件研究法。</p></div>
       <div><h3>中斷時間序列 ITS <span class="tag">待教授確認</span></h3><p>已經試跑，規格定稿並經指導教授同意後才會放上網站。</p></div>
-      <div><h3>每日波動預測 GARCH <span class="tag">延伸模型</span></h3><p>會用剔除換月日的報酬估計，並附樣本外回測；要等有公開展示授權的每日價格來源（建置清單 1-9）才能上線，不是論文結論。</p></div>
+      <div><h3>每日波動預測 GARCH <span class="tag">延伸模型</span></h3><p>會用剔除換月日的報酬估計，並附樣本外回測；要等有公開展示授權的每日價格來源才能上線，不是論文結論。</p></div>
+      <div><h3>還在建置 <span class="tag">即將上線</span></h3><ul><li>每日價格與走勢：要等取得可公開展示的價格資料，論文用的期貨價格不能直接轉載</li><li>BOM 即時氣旋：氣旋季每 6 小時更新位置、強度與離黑德蘭港的距離</li><li>每日新聞重點：供給、需求、政策與天氣</li></ul></div>
     </div>
   </div>
 </section>
@@ -159,14 +150,14 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
   <div class="wrap">
     <h2>資料來源與聲明</h2>
     <div class="cols" style="margin-top:14px">
-      <div><h3>本頁數字的出處</h3><ul><li>論文 v3.0（2026-11-26 草稿）與資料包 v3.1</li><li>事件：表 4-4、E-1（D02）；逐日路徑：表 G-1（D03）</li><li>穩健性：表 4-7（D04）；安慰劑：表 4-10（D06b）</li><li>月度價格：表 H-1（D11）</li></ul></div>
+      <div><h3>本頁數字的出處</h3><ul><li>國立中山大學 DBA 論文草稿《颶風對澳洲鐵礦石價格波動之影響》v3.0（2026-11-26）與資料包 v3.1</li><li>事件：表 4-4、E-1（D02）；逐日路徑：表 G-1（D03）</li><li>穩健性：表 4-7（D04）；安慰劑：表 4-10（D06b）</li></ul></div>
       <div><h3>原始資料</h3><ul><li>價格：Investing.com 的 CME TIOc1 連續近月期貨日資料，不是現貨，也不是澳洲 FOB 價</li><li>氣旋：澳洲氣象局（BOM）熱帶氣旋歷史資料庫原生檔</li></ul></div>
       <div><h3>聲明</h3><ul><li>本頁只呈現研究結果，不是投資建議，也不主張可據此做交易預測</li><li>「不顯著」不等於「沒有影響」：19 個事件只能偵測到相當大的平均效果</li></ul></div>
     </div>
   </div>
 </section>
 
-<footer class="band"><div class="wrap">內部預覽版｜2026-12-06｜每個數字都可回溯到論文表格與資料包檔名</div></footer>
+<footer class="band"><div class="wrap">草稿版｜2026-12-06 更新｜每個數字都可回溯到論文表格與資料包檔名</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
 <script>
@@ -267,24 +258,6 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
     }).join('');
   }
 
-  function renderPrice() {
-    const c = col(), rows = D.monthly.rows, months = rows.map(r => r[0]), avgP = rows.map(r => r[1]);
-    const ev = D.events.events.map(e => { const ym = e.t0.slice(0, 7), i = months.indexOf(ym); return i < 0 ? null : { value: [ym, avgP[i]], name: e.name }; }).filter(Boolean);
-    chart('c-price').setOption({
-      animationDuration: 400, textStyle: { fontFamily: 'Noto Sans TC, system-ui, sans-serif' },
-      grid: { left: 52, right: 16, top: 20, bottom: 32 },
-      tooltip: { trigger: 'axis', backgroundColor: c.bg, borderColor: c.line, textStyle: { color: c.ink, fontSize: 13 },
-        formatter: ps => { const i = ps[0].dataIndex, r = rows[i], names = ev.filter(x => x.value[0] === r[0]).map(x => x.name);
-          return `${esc(r[0])}<br><b>月均價 ${r[1].toFixed(2)} 美元／噸</b><br>最高 ${r[2].toFixed(2)}｜最低 ${r[3].toFixed(2)}` + (names.length ? `<br>事件：${esc(names.join('、'))}` : ''); } },
-      xAxis: { type: 'category', data: months, boundaryGap: false, axisLabel: { color: c.muted, interval: 0, formatter: v => v.endsWith('-01') && +v.slice(0, 4) % 2 === 1 ? v.slice(0, 4) : '' }, axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false } },
-      yAxis: { type: 'value', name: '美元／噸', nameTextStyle: { color: c.muted, align: 'left' }, axisLabel: { color: c.muted }, splitLine: { lineStyle: { color: c.line } } },
-      series: [
-        { type: 'line', name: '月均價', data: avgP, showSymbol: false, lineStyle: { width: 2, color: c.red }, itemStyle: { color: c.red }, areaStyle: { color: c.red, opacity: 0.08 } },
-        { type: 'scatter', name: '事件月', data: ev, symbolSize: 9, itemStyle: { color: c.blue, borderColor: c.bg, borderWidth: 2 }, z: 5 }
-      ]
-    }, true);
-  }
-
   function renderEvents() {
     const tr = S.tr, E = D.events.events.slice().sort((a, b) => a.t0.localeCompare(b.t0));
     $('t-events').innerHTML = '<thead><tr><th>事件</th><th>事件日</th><th class="n">最大風速</th><th class="n">距黑德蘭港</th><th class="n">CAR</th><th class="n">SCAR</th><th class="n">AV</th></tr></thead><tbody>' +
@@ -293,7 +266,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 
   function renderAll() {
     document.querySelectorAll('#tr button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === S.tr)));
-    renderMain(); renderAnalog(); renderRows(); renderPrice(); renderEvents();
+    renderMain(); renderAnalog(); renderRows(); renderEvents();
   }
 
   $('tr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.tr = b.dataset.tr; renderAll(); } });
@@ -302,7 +275,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
   $('dist').addEventListener('input', e => { S.dist = distFromSlider(+e.target.value); renderAnalog(); });
   $('wind').value = S.wind; $('dist').value = sliderFromDist(S.dist);
 
-  const names = ['events', 'cars', 'robustness', 'placebo', 'monthly'];
+  const names = ['events', 'cars', 'robustness', 'placebo'];
   Promise.all(names.map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); })))
     .then(res => { names.forEach((n, i) => D[n] = res[i]); renderAll(); })
     .catch(err => document.querySelectorAll('.loading').forEach(el => el.textContent = '資料載入失敗：' + err.message));
