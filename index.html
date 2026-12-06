@@ -1,14 +1,82 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant-TW">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ironore-rdd</title>
-    <script type="module" crossorigin src="./assets/index-D7eTA6Al.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CYQUv94l.css">
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>鐵礦石價格監測網站｜改版中</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1d2330;
+        --muted: #5b6577;
+        --line: #e3e6eb;
+        --accent: #b85c00;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #171e28;
+          --text: #e6e9ee;
+          --muted: #9aa4b5;
+          --line: #263142;
+          --accent: #f0a04b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        line-height: 1.75;
+      }
+      main {
+        width: 100%;
+        max-width: 520px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 32px 28px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 13px;
+        color: var(--accent);
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        padding: 1px 10px;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.4;
+        margin: 0 0 12px;
+      }
+      p { margin: 0 0 12px; }
+      .note {
+        margin: 20px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--muted);
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <main>
+      <span class="tag">改版中</span>
+      <h1>鐵礦石價格監測網站</h1>
+      <p>原先的「鐵礦石 × 颶風 RDD 分析系統」頁面已經下架。</p>
+      <p>新版會依最新研究版本重新建置，完成後會在這個網址重新上線。</p>
+      <p class="note">2026 年 12 月 6 日更新</p>
+    </main>
   </body>
 </html>
