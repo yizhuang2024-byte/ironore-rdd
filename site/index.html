@@ -1,0 +1,287 @@
+<title>鐵礦石氣旋監測站</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research monitoring site, read like a commodities desk's risk sheet
+   IDEA the trader's daily sheet: the finding is the headline, figures sit on fine rules
+   PICTURE 19 cyclone events' CAR paths fanning out, the average in red, the no-cyclone season band in blue
+   COLOUR white ground, near-black ink, iron-oxide red leads, sea blue supports, cool grays
+   TYPE Noto Sans TC 900 for titles and figures, Noto Sans TC 400/500 for text
+   LAYOUT laptop: title and controls across the top, the big chart full width, figures in a row; phone: title, chart, controls, figures */
+:root{color-scheme:light;--bg:#ffffff;--ink:#14171c;--muted:#5d6573;--line:#e3e6eb;--soft:#f4f5f7;--red:#b33a1f;--blue:#2f6db5;--thin:#b9c0ca;--warnbg:#fff1e6;--warnink:#7a3b0a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--ink:#e8ebf0;--muted:#a3abb8;--line:#262c36;--soft:#161b22;--red:#e2694a;--blue:#6a9ef0;--thin:#475061;--warnbg:#2a1a0c;--warnink:#f3c08c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--ink:#e8ebf0;--muted:#a3abb8;--line:#262c36;--soft:#161b22;--red:#e2694a;--blue:#6a9ef0;--thin:#475061;--warnbg:#2a1a0c;--warnink:#f3c08c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.notice{background:var(--warnbg);color:var(--warnink);font-size:14px;padding-block:10px}
+.site{font-weight:700;font-size:15px;color:var(--red);margin:0 0 6px}
+h1{font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;max-width:22em}
+h2{font-weight:900;font-size:clamp(22px,2.6vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+.lede{color:var(--muted);max-width:46em;margin:0}
+.top{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;padding:9px 14px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctl-label{font-size:14px;color:var(--muted);margin:0 0 6px}
+.chart{height:440px;margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
+.chart.sm{height:360px}
+.loading{display:grid;place-items:center;height:100%;color:var(--muted);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
+.kpi{padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-weight:900;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{display:block;color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.alt{background:var(--soft)}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+.field{margin:0 0 18px}
+.field label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.field output{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.presets button{font:inherit;font-size:14px;padding:6px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.verdict{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:0 0 14px;font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rows{display:grid;gap:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em 6.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .lab{font-weight:500}
+.row .lab small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.track{height:12px;background:var(--soft);border-radius:2px}
+.bar{height:12px;background:var(--red);border-radius:0 4px 4px 0}
+.row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.row .p{text-align:right;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+.cols p,.cols li{color:var(--ink);font-size:15px}
+.cols ul{padding-left:1.2em;margin:6px 0 0}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:2px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.chart{height:380px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted)}.row{grid-template-columns:minmax(0,1fr) 4em 5.5em}.row .track{grid-column:1/-1;order:5}.chart{height:340px}}
+</style>
+
+<div class="band notice"><div class="wrap">草稿版：本站內容依 DBA 論文草稿 v3.0（2026-11-26），尚未經指導教授審定，數字與結論會再更新。每日價格、BOM 即時氣旋與新聞還在建置中。</div></div>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="site">鐵礦石 × 氣旋監測站</p>
+        <h1>19 個澳洲氣旋事件前後，鐵礦石期貨沒有穩健的異常報酬</h1>
+        <p class="lede">事件窗口 [−3,+10] 交易日的平均累積異常報酬（CAAR）在三種價格處理下都不顯著，也沒有高過同季節、沒有氣旋的隨機窗口。</p>
+      </div>
+      <div>
+        <p class="ctl-label">價格處理（全頁連動）</p>
+        <div class="seg" id="tr" role="group" aria-label="價格處理">
+          <button data-tr="raw" aria-pressed="false">未處理換月</button>
+          <button data-tr="noroll" aria-pressed="true">剔除換月日</button>
+          <button data-tr="dropend3" aria-pressed="false">再剔除月底</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart" id="c-main" role="img" aria-label="19 個事件的累積異常報酬路徑"><div class="loading">載入資料中…</div></div>
+    <p class="note">細灰線：19 個主樣本事件各自的 CAR；紅線：平均（CAAR）；藍色區段：同季節無氣旋隨機窗口的 CAAR 5–95% 範圍與平均（20,000 次抽樣）。資料：論文表 G-1（D03）、表 4-10（D06b）。</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<section class="band alt" id="analog">
+  <div class="wrap">
+    <h2>氣旋歷史類比器</h2>
+    <p class="lede">輸入一個氣旋的最大風速和離黑德蘭港的距離，從 19 個歷史事件找出最相近的 5 個，看當時的價格路徑。這是歷史類比，不是預測。</p>
+    <div class="two" style="margin-top:20px">
+      <div>
+        <div class="presets" id="presets">
+          <button data-w="45" data-d="300">強而近</button>
+          <button data-w="55" data-d="2500">強而遠</button>
+          <button data-w="20" data-d="500">弱而近</button>
+        </div>
+        <div class="field"><label for="wind">最大風速 <output id="o-wind"></output></label><input type="range" id="wind" min="10" max="70" step="1"></div>
+        <div class="field"><label for="dist">離黑德蘭港最近距離 <output id="o-dist"></output></label><input type="range" id="dist" min="0" max="1000" step="1"></div>
+        <p class="verdict" id="verdict"></p>
+        <div class="scroll"><table id="t-match"></table></div>
+      </div>
+      <div class="chart sm" id="c-analog" role="img" aria-label="相似事件的累積異常報酬路徑"><div class="loading">載入資料中…</div></div>
+    </div>
+    <p class="note">相似度：風速與距離（取對數）各自標準化後的歐氏距離。BMP 檢定用各事件的 SCAR，自由度 4。反覆調整條件等於做很多次檢定，偶爾出現顯著是預期中的事（論文第四章第十節）。資料：論文表 4-4、表 E-1（D02）、表 G-1（D03）。</p>
+  </div>
+</section>
+
+<section class="band" id="robust">
+  <div class="wrap">
+    <h2>換樣本、換事件日，結論都一樣</h2>
+    <p class="lede">六種樣本定義的 CAAR 與 BMP 檢定 p 值；沒有一個小於 0.05。距港口近的小樣本 CAAR 較大，但事件只有 5 到 7 個。</p>
+    <div class="rows" id="rows" style="margin-top:18px"></div>
+    <p class="note">資料：論文表 4-7（D04）。BMP 為標準化橫斷面 t 檢定。</p>
+  </div>
+</section>
+
+<section class="band" id="events">
+  <div class="wrap">
+    <h2>19 個主樣本事件</h2>
+    <p class="lede">各事件的事件窗口 CAR、標準化 CAR（SCAR）與異常波動（AV），跟著上方的價格處理切換。</p>
+    <div class="scroll" style="margin-top:14px"><table class="stack" id="t-events"></table></div>
+    <p class="note">資料：論文表 4-4、表 E-1（D02）。CAR 為對數報酬點（%）。</p>
+  </div>
+</section>
+
+<section class="band alt" id="method">
+  <div class="wrap">
+    <h2>方法與還在進行的部分</h2>
+    <div class="cols" style="margin-top:14px">
+      <div><h3>事件研究法 <span class="tag">主模型</span></h3><ul><li>正常報酬：估計窗口 [−120,−20] 的歷史均值</li><li>事件窗口 [−3,+10] 交易日，緩衝期 [−19,−4]</li><li>BMP 檢定、符號檢定、事件群聚野性自助法、安慰劑模擬</li><li>三種價格處理並陳，不挑選顯著版本</li></ul></div>
+      <div><h3>RDD <span class="tag">已放棄</span></h3><p>以距離為跑動變數時，單日價格變化與距港口、距礦區的相關係數只有 −0.007 和 0.017，門檻附近也沒有跳躍，所以改用事件研究法。</p></div>
+      <div><h3>中斷時間序列 ITS <span class="tag">待教授確認</span></h3><p>已經試跑，規格定稿並經指導教授同意後才會放上網站。</p></div>
+      <div><h3>每日波動預測 GARCH <span class="tag">延伸模型</span></h3><p>會用剔除換月日的報酬估計，並附樣本外回測；要等有公開展示授權的每日價格來源才能上線，不是論文結論。</p></div>
+      <div><h3>還在建置 <span class="tag">即將上線</span></h3><ul><li>每日價格與走勢：要等取得可公開展示的價格資料，論文用的期貨價格不能直接轉載</li><li>BOM 即時氣旋：氣旋季每 6 小時更新位置、強度與離黑德蘭港的距離</li><li>每日新聞重點：供給、需求、政策與天氣</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="data">
+  <div class="wrap">
+    <h2>資料來源與聲明</h2>
+    <div class="cols" style="margin-top:14px">
+      <div><h3>本頁數字的出處</h3><ul><li>國立中山大學 DBA 論文草稿《颶風對澳洲鐵礦石價格波動之影響》v3.0（2026-11-26）與資料包 v3.1</li><li>事件：表 4-4、E-1（D02）；逐日路徑：表 G-1（D03）</li><li>穩健性：表 4-7（D04）；安慰劑：表 4-10（D06b）</li></ul></div>
+      <div><h3>原始資料</h3><ul><li>價格：Investing.com 的 CME TIOc1 連續近月期貨日資料，不是現貨，也不是澳洲 FOB 價</li><li>氣旋：澳洲氣象局（BOM）熱帶氣旋歷史資料庫原生檔</li></ul></div>
+      <div><h3>聲明</h3><ul><li>本頁只呈現研究結果，不是投資建議，也不主張可據此做交易預測</li><li>「不顯著」不等於「沒有影響」：19 個事件只能偵測到相當大的平均效果</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">草稿版｜2026-12-06 更新｜每個數字都可回溯到論文表格與資料包檔名</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<script>
+{
+  const TR = { raw: '未處理換月', noroll: '剔除換月日', dropend3: '再剔除月底' };
+  const S = { tr: 'noroll', wind: 45, dist: 300 };
+  const D = {};
+  const charts = {};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (x, d = 2) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+  const pct = (x, d = 2) => fmt(x, d) + '%';
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = a => { const m = avg(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+  const col = () => { const g = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return { ink: g('--ink'), muted: g('--muted'), line: g('--line'), red: g('--red'), blue: g('--blue'), thin: g('--thin'), bg: g('--bg') }; };
+  const distFromSlider = v => Math.round(50 * Math.pow(100, v / 1000) / 10) * 10;
+  const sliderFromDist = km => Math.round(1000 * Math.log(km / 50) / Math.log(100));
+  const TAU = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const SAMPLE = { 'M': ['主樣本', '19 個事件'], 'R1': ['初篩樣本', '37 個合格事件'], 'R3': ['事件日改為最接近港口日', ''], 'R4a': ['距港 1,000 公里內', ''], 'R4b': ['距港 500 公里內', ''], 'R5': ['排除 3 個影響最大的事件', 'Riley、Harold、Karim'] };
+
+  function chart(id) {
+    if (!charts[id]) { const el = $(id); el.innerHTML = ''; charts[id] = echarts.init(el, null, { renderer: 'svg' }); new ResizeObserver(() => charts[id].resize()).observe(el); }
+    return charts[id];
+  }
+
+  function pathsOption(names, tr, o) {
+    const c = col(), pb = D.placebo.rows[tr], cars = D.cars.cars;
+    const mean = TAU.map((t, i) => [t, avg(names.map(n => cars[n][tr][i]))]);
+    const series = names.map(n => ({
+      type: 'line', name: n, data: TAU.map((t, i) => [t, cars[n][tr][i]]), showSymbol: false, z: 1,
+      lineStyle: { width: o.thinWidth, color: o.thinColor }, itemStyle: { color: o.thinColor },
+      emphasis: { focus: 'series', lineStyle: { width: 2.5 } },
+      endLabel: { show: o.label(n), formatter: n, color: c.muted, fontSize: 12 }, labelLayout: { moveOverlap: 'shiftY' }
+    }));
+    series.push({ type: 'line', name: o.meanName, data: mean, showSymbol: false, z: 5, lineStyle: { width: 3, color: c.red }, itemStyle: { color: c.red },
+      endLabel: { show: true, formatter: p => pct(p.value[1]), color: c.ink, fontWeight: 700, fontSize: 13 },
+      markLine: { silent: true, symbol: 'none', lineStyle: { color: c.muted, type: 'dashed', width: 1 }, label: { formatter: '事件日', position: 'insideEndTop', color: c.muted, fontSize: 12 }, data: [{ xAxis: 0 }] } });
+    if (o.placebo) {
+      series.push({ type: 'line', name: '同季節無氣旋窗口', data: [[10.75, pb.p5], [10.75, pb.p95]], showSymbol: false, z: 2, lineStyle: { width: 10, color: c.blue, opacity: 0.35 }, itemStyle: { color: c.blue } });
+      series.push({ type: 'scatter', name: '無氣旋窗口平均', data: [[10.75, pb.mean]], symbol: 'rect', symbolSize: [18, 3], itemStyle: { color: c.blue }, z: 3 });
+    }
+    return {
+      animationDuration: 400, textStyle: { fontFamily: 'Noto Sans TC, system-ui, sans-serif' },
+      grid: { left: 48, right: o.right, top: 52, bottom: 44 },
+      legend: { top: 0, left: 0, itemWidth: 18, textStyle: { color: c.muted, fontSize: 13 }, data: o.placebo ? [o.meanName, '同季節無氣旋窗口'] : [o.meanName] },
+      tooltip: { trigger: 'axis', backgroundColor: c.bg, borderColor: c.line, textStyle: { color: c.ink, fontSize: 13 },
+        axisPointer: { type: 'line', lineStyle: { color: c.muted } },
+        formatter: ps => {
+          const x = ps[0].value[0];
+          if (x > 10.4) return `同季節無氣旋窗口（${esc(TR[tr])}）<br>平均 ${pct(pb.mean)}<br>5–95%：${pct(pb.p5)} 至 ${pct(pb.p95)}`;
+          const ev = ps.filter(p => names.includes(p.seriesName)).sort((a, b) => b.value[1] - a.value[1]);
+          const m = ps.find(p => p.seriesName === o.meanName);
+          let h = `τ = ${x > 0 ? '+' + x : x}<br><b>${esc(o.meanName)} ${pct(m.value[1])}</b>`;
+          if (ev.length) h += `<br>最高：${esc(ev[0].seriesName)} ${pct(ev[0].value[1])}<br>最低：${esc(ev[ev.length - 1].seriesName)} ${pct(ev[ev.length - 1].value[1])}`;
+          return h;
+        } },
+      xAxis: { type: 'value', min: -3, max: 11, interval: o.narrow ? 2 : 1, name: '相對事件日（交易日）', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: c.muted },
+        axisLabel: { color: c.muted, formatter: v => v > 10 ? '' : (v > 0 ? '+' + v : String(v)) }, axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false }, splitLine: { show: false } },
+      yAxis: { type: 'value', axisLabel: { color: c.muted, formatter: v => v + '%' }, splitLine: { lineStyle: { color: c.line } } },
+      series
+    };
+  }
+
+  function renderMain() {
+    const tr = S.tr, E = D.events.events, names = E.map(e => e.name);
+    const fin = names.map(n => [n, D.cars.cars[n][tr][13]]).sort((a, b) => b[1] - a[1]);
+    const lab = new Set([fin[0][0], fin[fin.length - 1][0]]);
+    chart('c-main').setOption(pathsOption(names, tr, { thinWidth: 1, thinColor: col().thin, meanName: '平均 CAAR', right: 96, label: n => lab.has(n), placebo: true, narrow: $('c-main').clientWidth < 520 }), true);
+    const m = D.robustness.rows.find(r => String(r[0]).startsWith('M') && r[1] === tr), pb = D.placebo.rows[tr];
+    const pos = E.filter(e => e.by_treatment[tr].car_pct > 0).length;
+    const k = [[pct(m[3]), `CAAR [−3,+10]，BMP p = ${m[5].toFixed(3)}`], [`第 ${pb.pct.toFixed(1)}`, '百分位：在同季節無氣旋窗口中偏低'], [`${pos} / ${E.length}`, '事件的 CAR 為正'], ['0 / 4', '假說 H1–H4 獲得支持']];
+    $('kpis').innerHTML = k.map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  }
+
+  function renderAnalog() {
+    const tr = S.tr, E = D.events.events;
+    const w = E.map(e => e.wind_ms), l = E.map(e => Math.log10(e.dist_port_km));
+    const mw = avg(w), sw = sd(w), ml = avg(l), sl = sd(l);
+    const zw = (S.wind - mw) / sw, zl = (Math.log10(S.dist) - ml) / sl;
+    const best = E.map(e => ({ e, d: Math.hypot((e.wind_ms - mw) / sw - zw, (Math.log10(e.dist_port_km) - ml) / sl - zl) })).sort((a, b) => a.d - b.d).slice(0, 5);
+    const names = best.map(b => b.e.name);
+    $('o-wind').textContent = S.wind + ' m/s';
+    $('o-dist').textContent = S.dist.toLocaleString('zh-TW') + ' 公里';
+    chart('c-analog').setOption(pathsOption(names, tr, { thinWidth: 1.5, thinColor: col().blue, meanName: '相似事件平均', right: 104, label: () => true, placebo: false, narrow: $('c-analog').clientWidth < 520 }), true);
+    const cars = names.map(n => D.cars.cars[n][tr][13]), fin = avg(cars);
+    const sc = best.map(b => b.e.by_treatment[tr].scar), t = avg(sc) / (sd(sc) / Math.sqrt(sc.length));
+    const sig = Math.abs(t) > 2.776;
+    $('verdict').textContent = `最相近的 5 個事件，平均 CAR[−3,+10] 為 ${pct(fin)}，但各事件從 ${pct(Math.min(...cars))} 到 ${pct(Math.max(...cars))}，差異很大。用論文的 BMP 方法檢定這 5 個事件：t = ${fmt(t)}，${sig ? '超過' : '未達'} 5% 顯著門檻（±2.78）。` + (sig ? '只有 5 個事件，論文全部樣本的結論仍是不顯著，請保守解讀。' : '');
+    $('t-match').innerHTML = '<thead><tr><th>事件</th><th>事件日</th><th class="n">風速</th><th class="n">距港</th><th class="n">CAR</th></tr></thead><tbody>' +
+      best.map(({ e }) => `<tr><td data-l="事件">${esc(e.name)}</td><td data-l="事件日">${esc(e.t0)}</td><td class="n" data-l="風速">${e.wind_ms} m/s</td><td class="n" data-l="距港">${e.dist_port_km.toLocaleString('zh-TW')} km</td><td class="n" data-l="CAR">${pct(e.by_treatment[tr].car_pct)}</td></tr>`).join('') + '</tbody>';
+  }
+
+  function renderRows() {
+    const rows = D.robustness.rows.filter(r => r[1] === S.tr), max = Math.max(6, ...rows.map(r => r[3]));
+    $('rows').innerHTML = rows.map(r => {
+      const code = String(r[0]).split(' ')[0], [t, sub] = SAMPLE[code] || [r[0], ''];
+      return `<div class="row"><div class="lab">${esc(t)}<small>${esc(sub ? sub + '，' : '')}N = ${r[2]}</small></div><div class="track"><div class="bar" style="width:${Math.max(0, r[3] / max * 100)}%"></div></div><div class="v">${pct(r[3])}</div><div class="p">p = ${r[5].toFixed(3)}</div></div>`;
+    }).join('');
+  }
+
+  function renderEvents() {
+    const tr = S.tr, E = D.events.events.slice().sort((a, b) => a.t0.localeCompare(b.t0));
+    $('t-events').innerHTML = '<thead><tr><th>事件</th><th>事件日</th><th class="n">最大風速</th><th class="n">距黑德蘭港</th><th class="n">CAR</th><th class="n">SCAR</th><th class="n">AV</th></tr></thead><tbody>' +
+      E.map(e => { const b = e.by_treatment[tr]; return `<tr><td data-l="事件">${esc(e.name)}</td><td data-l="事件日">${esc(e.t0)}</td><td class="n" data-l="最大風速">${e.wind_ms} m/s</td><td class="n" data-l="距黑德蘭港">${e.dist_port_km.toLocaleString('zh-TW')} km</td><td class="n" data-l="CAR">${pct(b.car_pct)}</td><td class="n" data-l="SCAR">${fmt(b.scar)}</td><td class="n" data-l="AV">${fmt(b.av)}</td></tr>`; }).join('') + '</tbody>';
+  }
+
+  function renderAll() {
+    document.querySelectorAll('#tr button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === S.tr)));
+    renderMain(); renderAnalog(); renderRows(); renderEvents();
+  }
+
+  $('tr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.tr = b.dataset.tr; renderAll(); } });
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.wind = +b.dataset.w; S.dist = +b.dataset.d; $('wind').value = S.wind; $('dist').value = sliderFromDist(S.dist); renderAnalog(); });
+  $('wind').addEventListener('input', e => { S.wind = +e.target.value; renderAnalog(); });
+  $('dist').addEventListener('input', e => { S.dist = distFromSlider(+e.target.value); renderAnalog(); });
+  $('wind').value = S.wind; $('dist').value = sliderFromDist(S.dist);
+
+  const names = ['events', 'cars', 'robustness', 'placebo'];
+  Promise.all(names.map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); })))
+    .then(res => { names.forEach((n, i) => D[n] = res[i]); renderAll(); })
+    .catch(err => document.querySelectorAll('.loading').forEach(el => el.textContent = '資料載入失敗：' + err.message));
+
+  const rerender = () => { if (D.events) renderAll(); };
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+  new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>
