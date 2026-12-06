@@ -1,18 +1,47 @@
-name: GitHub Pages 重新部署
+name: GitHub Pages 部署
 
+# 網站從 gh-pages 分支發布。main 有更新時，把網頁和資料同步到 gh-pages，再請 Pages 重新建置。
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
+  contents: write
   pages: write
 
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
 jobs:
-  request-build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: 請 GitHub Pages 用 main 最新版本重新建置
+      - uses: actions/checkout@v4
+
+      - name: 把網頁和資料同步到 gh-pages 分支
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          cp index.html /tmp/out/
+          cp -r data /tmp/out/
+          touch /tmp/out/.nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin gh-pages
+          git checkout -B gh-pages origin/gh-pages
+          git rm -rq . || true
+          cp -r /tmp/out/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages 沒有變更"
+          else
+            git commit -m "部署：同步 main ${GITHUB_SHA::7}"
+            git push origin gh-pages
+          fi
+
+      - name: 請 GitHub Pages 重新建置
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
