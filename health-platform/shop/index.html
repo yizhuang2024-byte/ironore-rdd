@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>健康嚴選商城｜永世健康科技</title>
+<meta name="description" content="精選健康、好用、高 CP 值的平價好物。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="../"><span class="logo-mark">永</span><span>永世健康科技<small>YONGSHI HEALTH AI</small></span></a>
+  <nav class="nav"><a href="../">首頁</a><a class="on" href="./">健康嚴選</a><a class="soon">五術命理</a></nav>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="cartBtn">🛒 購物車 <span class="badge" id="cartCount">0</span></button>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="sheet share-sheet" id="shareSheet" role="dialog" aria-label="分享商品">
+  <h3>分享給朋友</h3>
+  <div class="note" id="shareName"></div>
+  <div class="share-opts">
+    <a id="shareLine" target="_blank" rel="noopener"><span class="ic">💬</span>LINE</a>
+    <a id="shareFb" target="_blank" rel="noopener"><span class="ic">📘</span>Facebook</a>
+    <button id="shareNative"><span class="ic">📤</span>更多</button>
+    <button id="shareCopy"><span class="ic">🔗</span>複製連結</button>
+  </div>
+  <div class="link-row"><input id="shareUrl" readonly><button class="btn ghost" id="shareClose">關閉</button></div>
+</div>
+
+<aside class="sheet cart" id="cart" aria-label="購物車">
+  <h3>購物車</h3>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-total"><span>合計</span><b id="cartTotal">NT$0</b></div>
+  <button class="btn accent" id="checkout">前往結帳</button>
+  <p class="note">金流（信用卡、LINE Pay、超商取貨付款）串接中，目前僅能加入購物車。</p>
+  <button class="btn ghost" id="cartClose">繼續逛逛</button>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<footer><div class="wrap">
+  © 2026 永世健康科技 · 健康嚴選商城<br>
+  本頁商品為示範資料。保健食品非藥品，不具治療疾病功效；如有身體不適請洽專業醫師。
+</div></footer>
+
+<script src="../assets/products.js"></script>
+<script src="../assets/shop.js"></script>
+</body>
+</html>
